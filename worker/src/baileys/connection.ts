@@ -104,10 +104,17 @@ export async function createConnection(opts: ConnectionOptions): Promise<WASocke
     // same reply many times (see makeRetryCounterCache above). The cache ENFORCES
     // the cap; without it the count was never tracked and resends ran unbounded.
     msgRetryCounterCache: makeRetryCounterCache(),
-    // At most ONE resend attempt per message. On a broken signal session the
-    // recipient can send retry receipts in a loop; anything higher lets a single
-    // reply be delivered dozens+ of times.
-    maxMsgRetryCount: 1,
+    // This one number caps BOTH directions: how often we resend our own message,
+    // and how often we ask a sender to retry one we could not decrypt. It was 1
+    // to stop duplicate replies, but Baileys only attaches fresh keys to a retry
+    // receipt from the SECOND attempt, so at 1 a broken Signal session could
+    // never be rebuilt: the session stayed CONNECTED and deaf until the owner
+    // relinked (one agent sat deaf for 25 days). 3 lets the receive side heal.
+    maxMsgRetryCount: 3,
+    // Raising the cap must not bring the duplicate replies back. Baileys' recent
+    // message cache is a second resend source that bypasses getMessage below, so
+    // it stays off: with no cache and no getMessage there is nothing to resend.
+    enableRecentMessageCache: false,
     // getMessage is what Baileys calls to RE-fetch a message body to resend when
     // a recipient asks for a retry. We intentionally return undefined: we do NOT
     // keep a resend store, and — critically — declining the resend is what stops
