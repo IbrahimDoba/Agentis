@@ -85,6 +85,11 @@ function LoginForm() {
             Your account application has been rejected. Please contact support.
           </div>
         )}
+        {errorParam === "email_exists" && (
+          <div className={styles.errorParam}>
+            An account already exists for this email address. Please sign in with your original address.
+          </div>
+        )}
 
         {brand.isPlatform && (
           <>

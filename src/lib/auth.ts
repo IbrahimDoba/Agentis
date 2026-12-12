@@ -7,6 +7,7 @@ import { loginSchema } from "@/lib/validations"
 import { authConfig } from "@/lib/auth.config"
 import { sendVerificationCode } from "@/lib/email"
 import { resolveResellerId, PLATFORM_RESELLER_ID } from "@/lib/tenant"
+import { accountEmailExists } from "@/lib/auth-email"
 
 type AppAuthUser = {
   id: string
@@ -105,6 +106,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         appUser.resellerId = existing.resellerId
         appUser.emailVerified = existing.emailVerified
         return true
+      }
+
+      if (await accountEmailExists(resellerId, email)) {
+        return "/login?error=email_exists"
       }
 
       const code = generateCode()

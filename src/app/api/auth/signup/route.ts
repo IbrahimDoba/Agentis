@@ -5,6 +5,7 @@ import { signupSchema } from "@/lib/validations"
 import { sendVerificationCode } from "@/lib/email"
 import { findResellerByHost, emailBrandOf, PLATFORM_RESELLER_ID } from "@/lib/tenant"
 import { recordSignupAttribution, ATTRIBUTION_COOKIE } from "@/lib/outreach/attribution"
+import { accountEmailExists } from "@/lib/auth-email"
 
 function generateCode(): string {
   return Math.floor(1000 + Math.random() * 9000).toString()
@@ -58,6 +59,10 @@ export async function POST(req: NextRequest) {
         { error: "An account with this email already exists" },
         { status: 409 }
       )
+    }
+
+    if (await accountEmailExists(resellerId, email)) {
+      return NextResponse.json({ error: "An account with this email already exists" }, { status: 409 })
     }
 
     const passwordHash = await bcrypt.hash(password, 12)
