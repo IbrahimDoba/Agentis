@@ -11,6 +11,7 @@ import {
 import { Boom } from "@hapi/boom"
 import { logger as rootLogger } from "../lib/logger.js"
 import { recordEvent } from "../lib/event-log.js"
+import { attachStatusAck } from "./status-ack.js"
 
 // Bounded in-memory cache for Baileys' message-retry counters. Baileys needs a
 // msgRetryCounterCache to ENFORCE maxMsgRetryCount — without one the counter is
@@ -130,6 +131,8 @@ export async function createConnection(opts: ConnectionOptions): Promise<WASocke
     // those; gate only the heavy FULL sync (syncType 2) behind syncFullHistory.
     shouldSyncHistoryMessage: (msg) => msg.syncType !== 2 || (opts.syncFullHistory ?? false),
   })
+
+  attachStatusAck(sock, (err) => log.warn({ err }, "status stanza ack failed"))
 
   // NOTE: creds.update is handled in session-manager.ts via saveCreds
   // Do NOT add a creds.update handler here
