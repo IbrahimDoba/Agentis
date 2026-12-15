@@ -1,3 +1,4 @@
+import type { Channel } from "../../orchestrator/handle-inbound.js"
 import type { ToolDefinition } from "../../providers/types.js"
 import { dispatchMedia } from "../../orchestrator/response-dispatcher.js"
 import { logger as rootLogger } from "../../lib/logger.js"
@@ -33,6 +34,8 @@ export async function executeSendProductImage(args: Record<string, unknown>, opt
     agentId: string
     conversationId: string
     toJid: string
+    /** Transport for dispatch; absent means the Baileys worker. */
+    channel?: Channel
 }): Promise<string> {
     const imageUrl = typeof args.image_url === "string" ? args.image_url.trim() : ""
     const caption = typeof args.caption === "string" && args.caption.trim() ? args.caption.trim() : undefined
@@ -51,6 +54,7 @@ export async function executeSendProductImage(args: Record<string, unknown>, opt
             agentId: opts.agentId,
             conversationId: opts.conversationId,
             toJid: opts.toJid,
+            channel: opts.channel,
             mediaUrl: imageUrl,
             caption,
         })
