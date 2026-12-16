@@ -14,6 +14,106 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": 170,
+    "slug": "whatsapp-number-banned-how-to-get-unbanned",
+    "title": "WhatsApp Number Banned? How to Get It Unbanned",
+    "category": "Guides",
+    "metaDescription": "Tap Request review in the app and wait: most reviews finish in 24 hours. What each ban notice means, what to write, and what to do if the ban is final.",
+    "primaryKeyword": "whatsapp number banned how to unban",
+    "excerpt": "Tap Request review in WhatsApp and wait about 24 hours. Here is what each ban notice means, what to say in your appeal, and what to do if the ban is final.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 169,
+    "slug": "how-to-schedule-a-message-on-whatsapp",
+    "title": "How to Schedule a Message on WhatsApp (Android and iPhone)",
+    "category": "Guides",
+    "metaDescription": "Type the message, press and hold Send, pick a date and time. WhatsApp added scheduling in November 2026. Steps, limits and options for WhatsApp Business.",
+    "primaryKeyword": "how to schedule a message on whatsapp",
+    "excerpt": "Press and hold the Send button and pick a time. WhatsApp added built-in scheduling in November 2026. Here are the steps, the limits and what Business app users can do.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 168,
+    "slug": "how-to-create-a-whatsapp-bot-for-free",
+    "title": "How to Create a WhatsApp Bot for Free: 4 Ways",
+    "category": "Guides",
+    "metaDescription": "Four free ways to create a WhatsApp bot: the Business app, a bot builder's free plan, Meta's Cloud API and open-source code, with where each stops being free.",
+    "primaryKeyword": "how to create whatsapp bot for free",
+    "excerpt": "You can build a WhatsApp bot for free with the Business app, a bot builder's free plan, Meta's Cloud API or open-source code. Each is free in a different way.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 167,
+    "slug": "is-the-whatsapp-business-api-free",
+    "title": "Is the WhatsApp Business API Free? What Meta Charges",
+    "category": "Guides",
+    "metaDescription": "Access is free and so are 1,000 service messages a month for each number. Templates are charged per message. Rates, examples and the October 2026 change.",
+    "primaryKeyword": "is whatsapp business api free",
+    "excerpt": "The WhatsApp Business API is free to access, with 1,000 free service messages a month for each number. Templates cost money. Here are the rates and three worked examples.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 166,
+    "slug": "free-whatsapp-bot",
+    "title": "Free WhatsApp Bots: 7 Options and Where Each Stops",
+    "category": "Guides",
+    "metaDescription": "Seven free WhatsApp bot options compared: the Business app, Meta's Cloud API, Tidio, AiSensy, Landbot, Typebot and a free AI trial, with each one's limits.",
+    "primaryKeyword": "whatsapp bot free",
+    "excerpt": "No WhatsApp bot is free, unlimited and intelligent at once. Seven free options compared, with what each gives you for nothing and where it starts to cost.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 165,
+    "slug": "manychat-alternatives",
+    "title": "8 ManyChat Alternatives for WhatsApp, With Prices",
+    "category": "Comparisons",
+    "metaDescription": "Eight ManyChat alternatives for WhatsApp compared by price and free offer: Dailzero, Chatfuel, WATI, respond.io, Tidio, Zoko, AiSensy, Interakt.",
+    "primaryKeyword": "manychat alternatives",
+    "excerpt": "The best ManyChat alternative depends on why you are leaving. Eight tools compared by starting price, free offer and how each connects to WhatsApp.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 164,
+    "slug": "dailzero-vs-interakt",
+    "title": "Dailzero vs Interakt: Pricing, AI and Setup Compared",
+    "category": "Comparisons",
+    "metaDescription": "Interakt starts at $55 a month with an AI add-on at $74.99. Dailzero includes the AI from ₦20,000. Pricing, setup and who should choose which.",
+    "primaryKeyword": "dailzero vs interakt",
+    "excerpt": "Interakt is a team inbox and campaign tool on the official API, from $55 a month plus an AI add-on. Dailzero is an AI agent on your existing number, in Naira.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 163,
+    "slug": "dailzero-vs-aisensy",
+    "title": "Dailzero vs AiSensy: Pricing, AI and Setup Compared",
+    "category": "Comparisons",
+    "metaDescription": "AiSensy starts at $45 a month with its AI agent as a $50 add-on. Dailzero includes the AI from ₦20,000. Pricing, Meta fees and who should choose which.",
+    "primaryKeyword": "dailzero vs aisensy",
+    "excerpt": "AiSensy is a WhatsApp campaign platform on the official API, from $45 a month plus add-ons. Dailzero is an AI agent on your existing number with the AI included.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 162,
+    "slug": "dailzero-vs-twilio",
+    "title": "Dailzero vs Twilio: WhatsApp Pricing and Which to Use",
+    "category": "Comparisons",
+    "metaDescription": "Twilio charges $0.005 a WhatsApp message plus Meta's fees and needs a developer. Dailzero is a ready AI agent in Naira. A worked example and who fits which.",
+    "primaryKeyword": "dailzero vs twilio",
+    "excerpt": "Twilio is a WhatsApp API for developers at $0.005 a message plus Meta's fees. Dailzero is a finished AI agent with no code. Here is what each costs for 500 chats.",
+    "publishedAt": "2026-12-16"
+  },
+  {
+    "id": 161,
+    "slug": "dailzero-vs-tidio",
+    "title": "Dailzero vs Tidio: Which Fits a WhatsApp Business?",
+    "category": "Comparisons",
+    "metaDescription": "Tidio is website live chat with WhatsApp added, from $33 a month for 50 conversations. Dailzero is built for WhatsApp, in Naira. Who should pick which.",
+    "primaryKeyword": "dailzero vs tidio",
+    "excerpt": "Tidio is built around website chat and counts conversations. Dailzero is built for WhatsApp and counts replies. Prices, WhatsApp setup and who should pick which.",
+    "publishedAt": "2026-12-16"
+  },
+  {
     "id": 101,
     "slug": "dailzero-vs-wati",
     "title": "Dailzero vs WATI: Which WhatsApp Tool Fits a Nigerian Business?",
