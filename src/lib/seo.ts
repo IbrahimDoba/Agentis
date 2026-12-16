@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { PLAN_PRICES, PLAN_CREDIT_LIMITS, AI_CREDIT_COSTS, estimatedAiMessages, formatNaira } from "@/lib/plans"
 import { PAYG_DEFAULT_NGN_PER_CREDIT, PAYG_TIERS, CREDIT_EXPIRY_MONTHS } from "@/lib/credits"
+import { BLOG_AUTHOR } from "@/data/blog-author"
 
 // One host and one name for every tag a search engine or AI assistant reads.
 // The site answers on both dailzero.com and www.dailzero.com, so without a
@@ -31,13 +32,23 @@ interface PageMetadataInput {
   publishedTime?: string
   modifiedTime?: string
   keywords?: string[]
+  // Share card path. Defaults to the site card.
+  image?: string
 }
+
+// A page that sets its own openGraph block drops the card inherited from
+// app/opengraph-image.tsx, so every page has to name one or it shares bare.
+const DEFAULT_SHARE_IMAGE = "/opengraph-image"
+const SHARE_IMAGE_SIZE = { width: 1200, height: 630 }
+
+export const blogShareImage = (slug: string) => `/og/blog/${slug}`
 
 /** Title, description, canonical and share tags for one page, from one place. */
 export function pageMetadata({
-  title, description, path, absoluteTitle, type = "website", publishedTime, modifiedTime, keywords,
+  title, description, path, absoluteTitle, type = "website", publishedTime, modifiedTime, keywords, image,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path)
+  const shareImage = { url: absoluteUrl(image ?? DEFAULT_SHARE_IMAGE), ...SHARE_IMAGE_SIZE, alt: title }
   const shareTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`
   return {
     title: shareTitle,
@@ -51,10 +62,12 @@ export function pageMetadata({
       siteName: SITE_NAME,
       type,
       locale: "en_NG",
+      images: [shareImage],
       ...(publishedTime ? { publishedTime } : {}),
       ...(modifiedTime ? { modifiedTime } : {}),
+      ...(type === "article" ? { authors: [BLOG_AUTHOR.name] } : {}),
     },
-    twitter: { card: "summary_large_image", title: shareTitle, description },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: [shareImage.url] },
   }
 }
 
@@ -262,7 +275,15 @@ export function articleJsonLd(post: {
       dateModified: post.updatedAt ?? post.publishedAt,
       articleSection: post.category,
       inLanguage: "en-NG",
-      author: { "@id": ORG_ID },
+      image: absoluteUrl(blogShareImage(post.slug)),
+      author: {
+        "@type": "Person",
+        name: BLOG_AUTHOR.name,
+        jobTitle: BLOG_AUTHOR.role,
+        url: absoluteUrl(BLOG_AUTHOR.path),
+        sameAs: BLOG_AUTHOR.sameAs,
+        worksFor: { "@id": ORG_ID },
+      },
       publisher: { "@id": ORG_ID },
     },
     breadcrumbs([

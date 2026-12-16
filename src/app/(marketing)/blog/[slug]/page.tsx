@@ -7,7 +7,9 @@ import { blogPosts, getBlogPost } from "@/data/blog-posts"
 import { getArticleContent, getArticleFaqs } from "@/lib/blog-content"
 import { renderMarkdown } from "@/lib/markdown"
 import { JsonLd } from "@/components/JsonLd"
-import { pageMetadata, articleJsonLd, metaDescription } from "@/lib/seo"
+import { pageMetadata, articleJsonLd, metaDescription, blogShareImage } from "@/lib/seo"
+import { relatedPosts, nextPosts } from "@/lib/blog-related"
+import { BLOG_AUTHOR } from "@/data/blog-author"
 import styles from "./page.module.css"
 
 interface Props {
@@ -32,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
     keywords: [post.primaryKeyword, "WhatsApp AI Nigeria", "Dailzero"],
+    image: blogShareImage(post.slug),
   })
 }
 
@@ -64,9 +67,8 @@ export default async function BlogPostPage({ params }: Props) {
   const rendered = renderMarkdown(content)
   const faqs = getArticleFaqs(content)
 
-  const related = blogPosts
-    .filter((p) => p.category === post.category && p.id !== post.id)
-    .slice(0, 3)
+  const related = relatedPosts(post, blogPosts)
+  const more = nextPosts(post, blogPosts, related)
 
   return (
     <>
@@ -110,6 +112,13 @@ export default async function BlogPostPage({ params }: Props) {
             </span>
           </div>
           <h1 className={styles.title}>{post.title}</h1>
+          <p className={styles.byline}>
+            By{" "}
+            <Link href={BLOG_AUTHOR.path} className={styles.bylineName} rel="author">
+              {BLOG_AUTHOR.name}
+            </Link>
+            , {BLOG_AUTHOR.role}
+          </p>
         </div>
 
         {/* Layout */}
@@ -133,6 +142,23 @@ export default async function BlogPostPage({ params }: Props) {
                 </Link>
               </div>
             </div>
+
+            {more.length > 0 && (
+              <nav className={styles.more} aria-label="More articles">
+                <h2 className={styles.moreTitle}>Keep reading</h2>
+                <ul className={styles.moreList}>
+                  {more.map((m) => (
+                    <li key={m.id}>
+                      <Link href={`/blog/${m.slug}`} className={styles.moreItem}>
+                        <span className={styles.moreCategory}>{m.category}</span>
+                        <span className={styles.moreItemTitle}>{m.title}</span>
+                        <span className={styles.moreExcerpt}>{m.excerpt}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </article>
 
           {/* Sidebar */}
