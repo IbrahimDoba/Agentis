@@ -483,6 +483,8 @@ async function generateReply(agent: OrchestratorAgent, conversation: Conversatio
     // Tools (send_image, send_product_album, …) dispatch to this JID. In a
     // group that must be the group, not the participant who tagged us.
     senderJid: groupJid ?? senderJid,
+    // Decides which transport the media tools dispatch over.
+    channel,
     imageDataUrl,
   })
   // Update the record in the background — the customer's reply must not wait on

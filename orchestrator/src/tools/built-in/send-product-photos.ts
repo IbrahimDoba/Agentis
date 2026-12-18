@@ -1,3 +1,4 @@
+import type { Channel } from "../../orchestrator/handle-inbound.js"
 import type { ToolDefinition } from "../../providers/types.js"
 import { getProductImages } from "../../db/queries/agents.js"
 import { dispatchAlbum, dispatchMedia } from "../../orchestrator/response-dispatcher.js"
@@ -47,7 +48,7 @@ const CLAIM_TTL = 86400 // seconds
 
 export async function executeSendProductPhotos(
   args: Record<string, unknown>,
-  opts: { agentId: string; conversationId: string; toJid: string }
+  opts: { agentId: string; conversationId: string; toJid: string; channel?: Channel }
 ): Promise<string> {
   const productId = typeof args.product_id === "string" ? args.product_id : ""
   const caption = typeof args.caption === "string" && args.caption.length > 0 ? args.caption : undefined
@@ -87,6 +88,7 @@ export async function executeSendProductPhotos(
         agentId: opts.agentId,
         conversationId: opts.conversationId,
         toJid: opts.toJid,
+        channel: opts.channel,
         mediaUrl: product.images[0],
         caption: intro,
       })
@@ -101,7 +103,9 @@ export async function executeSendProductPhotos(
     // so a quote-reply carries the product identity back.
     const { sent } = await dispatchAlbum({
       agentId: opts.agentId,
+      conversationId: opts.conversationId,
       toJid: opts.toJid,
+      channel: opts.channel,
       images: product.images,
       captions: product.images.map(() => product.name || ""),
       title: intro,

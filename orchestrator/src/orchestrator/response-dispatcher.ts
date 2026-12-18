@@ -1,3 +1,4 @@
+import type { Channel } from "./handle-inbound.js"
 import { logger as rootLogger } from "../lib/logger.js"
 import { config } from "../config.js"
 
@@ -205,6 +206,14 @@ export interface DispatchMediaOptions {
   agentId: string
   conversationId: string
   toJid: string
+  /**
+   * Which transport to send over. Defaults to the Baileys worker when absent,
+   * which is what every caller did before Cloud API media existed. On "meta"
+   * the worker is the wrong destination entirely: it picks its socket by
+   * agentId, so the file would go out over that agent's Baileys number rather
+   * than the Cloud API number the customer actually messaged.
+   */
+  channel?: Channel
   mediaUrl: string
   caption?: string
   // Media kind for the worker's WhatsApp send. Defaults to "image" for
@@ -215,10 +224,44 @@ export interface DispatchMediaOptions {
   fileName?: string
 }
 
+// Cloud API media send. Routes through the frontend for the same reason replies
+// do: the connected business's token is encrypted with a key only that service
+// holds. `toJid` carries a bare phone number on this channel, not a JID.
+async function dispatchMediaViaMeta(opts: DispatchMediaOptions): Promise<void> {
+  const url = `${config.APP_URL}/api/meta/internal/send-media`
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${config.ORCHESTRATOR_API_KEY}`,
+    },
+    body: JSON.stringify({
+      conversationId: opts.conversationId,
+      to: opts.toJid,
+      mediaUrl: opts.mediaUrl,
+      kind: opts.type ?? "image",
+      caption: opts.caption || "",
+      fileName: opts.fileName,
+    }),
+  })
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "")
+    logger.error(
+      { status: res.status, body, agentId: opts.agentId, conversationId: opts.conversationId },
+      "Failed to dispatch media over the Cloud API"
+    )
+    throw new Error(`Meta media send failed: ${res.status}`)
+  }
+}
+
 /**
- * Dispatch an image to the worker.
+ * Dispatch an image over the conversation's transport.
  */
 export async function dispatchMedia(opts: DispatchMediaOptions): Promise<void> {
+  if (opts.channel === "meta") return dispatchMediaViaMeta(opts)
+
   const url = `${config.WA_WORKER_URL}/v1/messages/send`
 
   const res = await fetch(url, {
@@ -259,12 +302,56 @@ export interface DispatchAlbumOptions {
   images: string[]
   captions?: string[] // per-image caption (product name), same order as images
   title?: string
+  channel?: Channel
+  /** Required on "meta": the Cloud API route resolves credentials from it. */
+  conversationId?: string
+}
+
+// The Cloud API has no album message type — WhatsApp groups images into one
+// visually only when a client sends them as a set, which the Graph API does not
+// expose. So on "meta" the album degrades to sequential single sends, in order.
+//
+// Sequential rather than parallel on purpose: Meta renders them in arrival
+// order, and firing them concurrently scrambles a deliberate sequence. A
+// failure part-way still reports what did land, so the caller can tell the
+// customer the truth rather than claiming all of them went.
+async function dispatchAlbumViaMeta(opts: DispatchAlbumOptions): Promise<{ sent: number }> {
+  if (!opts.conversationId) {
+    logger.error({ agentId: opts.agentId }, "Album over Cloud API needs a conversationId")
+    return { sent: 0 }
+  }
+
+  let sent = 0
+  for (const [i, image] of opts.images.entries()) {
+    try {
+      await dispatchMediaViaMeta({
+        agentId: opts.agentId,
+        conversationId: opts.conversationId,
+        toJid: opts.toJid,
+        mediaUrl: image,
+        caption: opts.captions?.[i],
+        type: "image",
+        channel: "meta",
+      })
+      sent++
+    } catch (err) {
+      logger.error(
+        { agentId: opts.agentId, index: i, err: String(err) },
+        "Album image failed over the Cloud API — stopping"
+      )
+      break
+    }
+  }
+  return { sent }
 }
 
 /**
- * Dispatch a set of product images to the worker as a single grouped album.
+ * Dispatch a set of product images as a grouped album (Baileys) or as
+ * sequential single sends (Cloud API).
  */
 export async function dispatchAlbum(opts: DispatchAlbumOptions): Promise<{ sent: number }> {
+  if (opts.channel === "meta") return dispatchAlbumViaMeta(opts)
+
   const url = `${config.WA_WORKER_URL}/v1/messages/album`
 
   const res = await fetch(url, {
