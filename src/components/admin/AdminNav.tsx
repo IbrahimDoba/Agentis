@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   Squares2X2Icon, UsersIcon, CpuChipIcon, ArrowUturnLeftIcon, EnvelopeIcon, ChartBarIcon, GiftIcon,
   CreditCardIcon, SignalIcon, BuildingStorefrontIcon, ExclamationTriangleIcon, BanknotesIcon,
-  ArrowTrendingUpIcon, PaperAirplaneIcon, PhotoIcon,
+  ArrowTrendingUpIcon, PaperAirplaneIcon, PhotoIcon, DocumentTextIcon,
 } from "@heroicons/react/24/outline"
 import styles from "@/app/admin/layout.module.css"
 
@@ -49,6 +49,7 @@ const groups: Array<{ label: string; items: Array<{ href: string; label: string;
     items: [
       { href: "/admin/outreach", label: "Outreach", icon: PaperAirplaneIcon },
       { href: "/admin/newsletter", label: "Newsletter", icon: EnvelopeIcon },
+      { href: "/admin/blog", label: "Blog", icon: DocumentTextIcon },
     ],
   },
 ]

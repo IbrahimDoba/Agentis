@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/data/blog-posts"
+import type { BlogPost } from "@/lib/blog-types"
 
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "can", "do", "does", "for", "from", "how", "in", "is", "it", "of", "on", "or",

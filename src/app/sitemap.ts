@@ -1,11 +1,21 @@
 import { MetadataRoute } from "next"
-import { blogPosts } from "@/data/blog-posts"
+import { getPublishedPosts } from "@/lib/blog"
+import type { BlogPost } from "@/lib/blog-types"
 import { SITE_URL as BASE_URL } from "@/lib/seo"
 
 // Static pages carry no lastModified on purpose. Stamping them with the request
 // time made every date in this file change on every fetch, and Google stops
 // trusting lastmod it can see is not real. Only articles have a true date.
-export default function sitemap(): MetadataRoute.Sitemap {
+// Built on request: posts come from the database, which the image build has none of.
+export const dynamic = "force-dynamic"
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // A database outage should cost the article URLs for one fetch, not the
+  // whole sitemap: a missing URL is not taken as a removal.
+  const blogPosts: BlogPost[] = await getPublishedPosts().catch((err) => {
+    console.error("[sitemap] blog posts unavailable", err)
+    return []
+  })
 
   return [
     {

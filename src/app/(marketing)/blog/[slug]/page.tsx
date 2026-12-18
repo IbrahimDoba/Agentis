@@ -3,8 +3,8 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
-import { blogPosts, getBlogPost } from "@/data/blog-posts"
-import { getArticleContent, getArticleFaqs } from "@/lib/blog-content"
+import { getPublishedArticle, getPublishedPosts } from "@/lib/blog"
+import { getArticleFaqs } from "@/lib/blog-content"
 import { renderMarkdown } from "@/lib/markdown"
 import { JsonLd } from "@/components/JsonLd"
 import { pageMetadata, articleJsonLd, metaDescription, blogShareImage } from "@/lib/seo"
@@ -16,15 +16,16 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-export async function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }))
-}
+// Read from the database on request (cached in lib/blog), never at build time:
+// the image build has no database, and a post published after the deploy must
+// still have a page.
+export const dynamic = "force-dynamic"
 
 const describe = (post: { metaDescription: string }) => metaDescription(post.metaDescription)
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = await getPublishedArticle(slug)
   if (!post) return {}
   return pageMetadata({
     title: post.title,
@@ -59,13 +60,11 @@ function formatDate(dateStr: string) {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
-  const post = getBlogPost(slug)
-  if (!post) notFound()
+  const [post, blogPosts] = await Promise.all([getPublishedArticle(slug), getPublishedPosts()])
+  if (!post || !post.body) notFound()
 
-  const content = getArticleContent(post.id)
-  if (!content) notFound()
-  const rendered = renderMarkdown(content)
-  const faqs = getArticleFaqs(content)
+  const rendered = renderMarkdown(post.body)
+  const faqs = getArticleFaqs(post.body)
 
   const related = relatedPosts(post, blogPosts)
   const more = nextPosts(post, blogPosts, related)

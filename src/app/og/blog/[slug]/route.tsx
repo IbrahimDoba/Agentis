@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 import { readFileSync } from "fs"
 import { join } from "path"
-import { getBlogPost } from "@/data/blog-posts"
+import { getPublishedArticle } from "@/lib/blog"
 
 export const runtime = "nodejs"
 
@@ -12,7 +12,7 @@ const SIZE = { width: 1200, height: 630 }
 // block, and that replaces any image inherited from a parent segment.
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = await getPublishedArticle(slug)
   if (!post) return new Response("Not found", { status: 404 })
 
   const logo = readFileSync(join(process.cwd(), "public/logo-removed-bg.png")).toString("base64")
