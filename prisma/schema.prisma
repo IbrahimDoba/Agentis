@@ -1059,6 +1059,35 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 }
 
+// Blog articles live here, not in the repo, so publishing one needs no rebuild
+// or deploy. A post is public when status is "published" and publishedAt is
+// today or earlier (Lagos), which is also how a post is scheduled.
+model BlogPost {
+  id              Int       @id @default(autoincrement())
+  slug            String    @unique
+  title           String
+  category        String
+  metaDescription String
+  primaryKeyword  String
+  excerpt         String
+  // Markdown. Must not open with a heading (the page prints the title) and
+  // must end with a "### Frequently asked questions" section; see
+  // lib/blog-content.ts, which enforces both on publish.
+  body            String
+  status          String    @default("draft") // draft | published
+  publishedAt     DateTime  @db.Date
+  // The date the article was last rewritten. Shown as "Updated" and reported
+  // as dateModified; not touched by small edits.
+  revisedAt       DateTime? @db.Date
+  // Higher comes first on /blog. Carries the hand-curated order the old file
+  // index had; a new post takes the next number, so it lands on top.
+  listOrder       Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status, listOrder])
+}
+
 model ConversationLog {
   id                String    @id @default(cuid())
   conversationId    String    @unique

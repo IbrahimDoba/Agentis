@@ -1,21 +1,4 @@
-import fs from "fs"
-import path from "path"
 import type { Faq } from "@/lib/seo"
-
-// One Markdown file per article, under src/ so it ships with the app. The
-// articles used to live in a single file at the repo root that the Docker
-// image never copied, so every blog post returned a 500 in production.
-// next.config.ts traces this folder into the standalone server bundle.
-const CONTENT_DIR = path.join(process.cwd(), "src", "content", "blog")
-
-export function getArticleContent(articleId: number): string {
-  try {
-    return fs.readFileSync(path.join(CONTENT_DIR, `${articleId}.md`), "utf-8").trim()
-  } catch {
-    // A missing file is a 404 for the caller to raise, never a crashed page.
-    return ""
-  }
-}
 
 const FAQ_HEADING = /^### frequently asked questions\s*$/im
 
@@ -59,4 +42,45 @@ function plain(text: string): string {
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\s+/g, " ")
     .trim()
+}
+
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const DASHES = /[–—]/
+
+export interface ArticleDraft {
+  slug: string
+  title: string
+  metaDescription: string
+  excerpt: string
+  body: string
+}
+
+/**
+ * Why an article may not go live yet, in words for the editor. Publishing is
+ * refused while this is non-empty; drafts may be saved in any state. These are
+ * the rules the file-based blog enforced in a test before every deploy.
+ */
+export function articleProblems(post: ArticleDraft): string[] {
+  const problems: string[] = []
+  const body = post.body.trim()
+  if (!SLUG_PATTERN.test(post.slug)) problems.push("The URL slug may only use lowercase letters, numbers and single hyphens.")
+  if (!post.title.trim()) problems.push("Add a title.")
+  if (!post.metaDescription.trim()) problems.push("Add a meta description.")
+  if (!post.excerpt.trim()) problems.push("Add an excerpt.")
+  if (!body) problems.push("The article is empty.")
+  else if (body.startsWith("#")) problems.push("Don't start the article with a heading. The page already prints the title.")
+  const faqs = getArticleFaqs(body).length
+  if (body && faqs < 3) {
+    problems.push(`End with "### Frequently asked questions" and at least 3 "####" questions (found ${faqs}).`)
+  }
+  const fields: Array<[string, string]> = [
+    ["title", post.title],
+    ["excerpt", post.excerpt],
+    ["meta description", post.metaDescription],
+    ["article", body],
+  ]
+  for (const [field, text] of fields) {
+    if (DASHES.test(text)) problems.push(`Remove the em or en dash from the ${field}.`)
+  }
+  return problems
 }

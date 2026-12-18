@@ -2,12 +2,15 @@ import { PLAN_CREDIT_LIMITS, AI_CREDIT_COSTS, YEARLY_CHECKOUT_LIVE } from "@/lib
 import { PAYG_TIERS } from "@/lib/credits"
 import { STATUS_RECIPIENT_CAPS } from "@/lib/status-post"
 import { SITE_URL, SITE_NAME, HOME_FAQS, planSummaries, PAYG_SUMMARY } from "@/lib/seo"
-import { blogPosts } from "@/data/blog-posts"
+import { getPublishedPosts } from "@/lib/blog"
+import type { BlogPost } from "@/lib/blog-types"
 
 // llms.txt is what an AI assistant reads to describe us. It used to be a
 // hand-written file and drifted: it quoted three wrong plan prices and a
 // removed overage fee. Prices and limits here come from the billing constants.
-export const dynamic = "force-static"
+// Built on request so a newly published post is listed straight away; the post
+// list itself is cached in lib/blog.
+export const dynamic = "force-dynamic"
 
 // Mirrors FREE_SAVE_LIMIT in worker/src/baileys/contact-save.ts; the worker
 // enforces it and the app cannot import from that package.
@@ -18,14 +21,14 @@ const link = (label: string, path: string, note: string) => `- [${label}](${SITE
 
 // Every comparison and guide, straight from the post index, so a new answer
 // page is listed here the moment it is published.
-function answerPages(): string {
+function answerPages(blogPosts: BlogPost[]): string {
   return blogPosts
     .filter((p) => p.category === "Comparisons" || p.category === "Guides")
     .map((p) => link(p.title, `/blog/${p.slug}`, p.excerpt))
     .join("\n")
 }
 
-function body(): string {
+function body(blogPosts: BlogPost[]): string {
   const packs = PAYG_TIERS.map((t) => `₦${n(t.amountNaira)} for ${n(t.credits)} credits`).join(", ")
   return `# ${SITE_NAME}
 
@@ -104,7 +107,7 @@ ${HOME_FAQS.map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
 
 ## Comparisons and guides
 
-${answerPages()}
+${answerPages(blogPosts)}
 ${link("How much WhatsApp AI automation costs in Nigeria", "/blog/how-much-does-whatsapp-ai-automation-cost-for-nigerian-businesses", "prices in Naira and a formula")}
 
 ## Pages
@@ -141,11 +144,17 @@ ${link("Data deletion", "/data-deletion", "how to request removal of an account 
 `
 }
 
-export function GET() {
-  return new Response(body(), {
+export async function GET() {
+  const posts = await getPublishedPosts().catch((err) => {
+    console.error("[llms.txt] blog posts unavailable", err)
+    return []
+  })
+  return new Response(body(posts), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      // Short, because a .txt is cached by Cloudflare too and a new post
+      // should be listed within minutes of publishing.
+      "Cache-Control": "public, max-age=600",
     },
   })
 }
