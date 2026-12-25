@@ -1,0 +1,1030 @@
+/* The /start page is where ads land. It uses the brand palette (the --h-*
+   tokens on Home.module.css .page) but none of the home page's layout: here
+   the problem is said once, very large, and the videos do the explaining. */
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.section {
+  padding: 128px 0;
+  border-top: 1px solid var(--h-line);
+}
+
+/* Display type: heavy and tight, sized off the viewport so the headline fills
+   a phone as much as it fills a laptop. */
+
+.display,
+.big,
+.quoteLead {
+  margin: 0;
+  font-family: var(--font-display), var(--font-geist), system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--h-text);
+  text-wrap: balance;
+}
+
+.display {
+  font-size: clamp(50px, 10.4vw, 148px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.big {
+  font-size: clamp(38px, 6.6vw, 92px);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.display em,
+.big em {
+  font-style: normal;
+  color: var(--h-accent-ink);
+}
+
+.lede {
+  max-width: 34ch;
+  margin: 28px 0 0;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.4;
+  color: var(--h-muted);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 28px;
+  border-radius: 12px;
+  background: var(--h-ink);
+  color: var(--h-on-ink);
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover {
+  background: var(--h-ink-hover);
+}
+
+.cta:active {
+  transform: scale(0.98);
+}
+
+.cta svg {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* Top bar: logo and the one call to action, no site navigation, so an ad
+   click has nowhere to wander off to. */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  border-bottom: 1px solid var(--h-line);
+  background: color-mix(in srgb, var(--h-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.barInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--h-text);
+}
+
+.barCta {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--h-ink);
+  color: var(--h-on-ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.barCta:hover {
+  background: var(--h-ink-hover);
+}
+
+.barCta:active {
+  transform: scale(0.98);
+}
+
+.brand:focus-visible,
+.barCta:focus-visible,
+.cta:focus-visible,
+.footLinks a:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* No double-tap zoom delay on the things people tap most. */
+.cta,
+.barCta,
+.poster,
+.chapter,
+.option {
+  touch-action: manipulation;
+}
+
+/* Hero: who it is for, the problem, one line of answer, the button. */
+
+.hero {
+  padding: 152px 0 72px;
+}
+
+.forWho {
+  margin: 0 0 22px;
+  font-size: clamp(16px, 1.5vw, 20px);
+  color: var(--h-muted);
+}
+
+.heroCta {
+  margin-top: 40px;
+}
+
+.heroVideo {
+  padding-bottom: 128px;
+}
+
+.heroVideoNote {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: var(--h-muted);
+}
+
+/* Video player: our poster first, YouTube only after a press. */
+
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--h-line-strong);
+  border-radius: 16px;
+  background: var(--h-surface-2);
+  box-shadow: var(--h-shadow);
+}
+
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.poster:hover img {
+  transform: scale(1.02);
+}
+
+.poster:focus-visible {
+  outline: 3px solid var(--h-accent);
+  outline-offset: -3px;
+  border-radius: 16px;
+}
+
+.playBtn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: #00dc82;
+  color: #04140b;
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.poster:hover .playBtn {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* The poster is a screenshot of unknown brightness, so its caption sits on
+   its own dark scrim in both themes. */
+.posterMeta {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 48px 20px 16px;
+  background: linear-gradient(to top, rgba(4, 12, 8, 0.86), transparent);
+  color: #f2faf5;
+}
+
+.posterTitle {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.duration {
+  flex: none;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A day on the owner's WhatsApp: a time, what happens, what it costs. */
+
+.day {
+  margin: 72px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayRow {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 32px;
+  align-items: baseline;
+  padding: 30px 0;
+  border-top: 1px solid var(--h-line);
+}
+
+.dayTime {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 16px;
+  color: var(--h-accent-ink);
+}
+
+.dayText {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(22px, 2.9vw, 38px);
+  line-height: 1.18;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--h-text);
+}
+
+.dayText span {
+  color: var(--h-faint);
+}
+
+.dayClose {
+  max-width: 26ch;
+  margin: 72px 0 0;
+  font-size: clamp(22px, 2.9vw, 38px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--h-muted);
+}
+
+.dayClose strong {
+  font-weight: 500;
+  color: var(--h-text);
+}
+
+/* Video guide: one player, six chapters. */
+
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  margin-top: 64px;
+}
+
+.stageDesc {
+  margin: 18px 0 0;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--h-muted);
+}
+
+.stage {
+  scroll-margin-top: 80px;
+}
+
+.chapters {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--h-line);
+  list-style: none;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 68px;
+  padding: 14px 14px 14px 12px;
+  border: 0;
+  border-top: 1px solid var(--h-line);
+  background: none;
+  color: var(--h-muted);
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.chapter:hover {
+  color: var(--h-text);
+}
+
+.chapter[aria-current="true"] {
+  background: var(--h-accent-soft);
+  color: var(--h-text);
+}
+
+.chapter:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: -2px;
+}
+
+.chapterNum {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 14px;
+  color: var(--h-accent-ink);
+}
+
+.chapterTitle {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Number safety: the question asked large, the answer in four plain points. */
+
+.safeText {
+  max-width: 44ch;
+  margin: 28px 0 0;
+  font-size: clamp(18px, 1.8vw, 22px);
+  line-height: 1.5;
+  color: var(--h-muted);
+}
+
+.safeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.safeItem {
+  padding: 28px;
+  border: 1px solid var(--h-line);
+  border-radius: 16px;
+  background: var(--h-surface);
+}
+
+.safeIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--h-accent-soft);
+  color: var(--h-accent-ink);
+}
+
+.safeName {
+  margin: 20px 0 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--h-text);
+}
+
+.safeDesc {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--h-muted);
+}
+
+/* Customer words: one said loud, two said quieter. */
+
+.quoteLead {
+  max-width: 20ch;
+  font-size: clamp(32px, 5.2vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.quoteBy {
+  margin: 20px 0 0;
+  font-size: 15px;
+  color: var(--h-muted);
+}
+
+.quoteBy strong {
+  font-weight: 500;
+  color: var(--h-text);
+}
+
+.quotePair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid var(--h-line);
+}
+
+.quoteSmall {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--h-text);
+}
+
+/* The form: what happens next on the left, the questions on the right. */
+
+/* Every button on the page jumps here; stop clear of the fixed bar. */
+.anchor {
+  scroll-margin-top: 64px;
+}
+
+.startGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.startGrid > :first-child {
+  margin-bottom: 0;
+}
+
+.funnel {
+  /* Tall enough for the longest step, so the card does not resize between questions. */
+  min-height: 428px;
+  padding: 32px;
+  border: 1px solid var(--h-line-strong);
+  border-radius: 16px;
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow);
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+
+.progressDot {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--h-line-strong);
+  transition: background-color 0.3s ease;
+}
+
+.progressDot[data-on="true"] {
+  background: var(--h-accent);
+}
+
+.stepBody {
+  animation: stepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.question {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--h-text);
+  /* Can hold the visitor's own name on the thank-you step. */
+  overflow-wrap: anywhere;
+  /* Focused by script when the step changes, never by tabbing. */
+  outline: none;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.option {
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--h-line-strong);
+  border-radius: 10px;
+  background: var(--h-surface-2);
+  color: var(--h-text);
+  font-size: 15px;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The odd one out takes the whole row, so the grid never ends on a gap. */
+.optionWide {
+  grid-column: 1 / -1;
+}
+
+.option:hover {
+  border-color: var(--h-muted);
+}
+
+.option:active {
+  transform: scale(0.98);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--h-accent);
+  background: var(--h-accent-soft);
+}
+
+.option:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 2px;
+}
+
+.other {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin-top: 18px;
+}
+
+.other .field {
+  width: 100%;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--h-text);
+}
+
+.optional {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--h-muted);
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--h-line-strong);
+  border-radius: 10px;
+  background: var(--h-surface-2);
+  color: var(--h-text);
+  /* 16px so iOS does not zoom the page when the field is focused. */
+  font-size: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.input:hover {
+  border-color: var(--h-muted);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.help,
+.hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--h-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 14px;
+}
+
+.actions button,
+.other button {
+  border: 0;
+}
+
+.actions button:last-child {
+  border: 1px solid var(--h-line-strong);
+}
+
+.actions button:disabled,
+.other button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--h-muted);
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.back:hover {
+  color: var(--h-text);
+}
+
+.done {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 8px;
+  animation: stepIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.doneIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--h-accent);
+  color: var(--h-on-accent);
+}
+
+.ref {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  color: var(--h-text);
+}
+
+.startGrid .big {
+  font-size: clamp(38px, 5.2vw, 72px);
+}
+
+.next {
+  display: grid;
+  gap: 18px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: next;
+}
+
+.next li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--h-muted);
+  counter-increment: next;
+}
+
+.next li::before {
+  content: counter(next);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--h-accent-ink);
+}
+
+.next strong {
+  font-weight: 500;
+  color: var(--h-text);
+}
+
+/* Questions: plain <details>, no script. */
+
+.faqs {
+  max-width: 880px;
+  margin-top: 56px;
+  border-bottom: 1px solid var(--h-line);
+}
+
+.faq {
+  border-top: 1px solid var(--h-line);
+}
+
+.faqQ {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faqQ::-webkit-details-marker {
+  display: none;
+}
+
+.faqQ:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 2px;
+}
+
+.faqTitle {
+  margin: 0;
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--h-text);
+}
+
+.faqIcon {
+  flex: none;
+  color: var(--h-muted);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.faq[open] .faqIcon {
+  transform: rotate(45deg);
+}
+
+.faqA {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--h-muted);
+}
+
+/* Close: the problem once more, and the button. */
+
+.close {
+  padding: 144px 0 152px;
+  border-top: 1px solid var(--h-line);
+  background: radial-gradient(ellipse 70% 80% at 50% 115%, var(--h-accent-soft), transparent 70%);
+}
+
+.close .cta {
+  margin-top: 44px;
+}
+
+/* Footer: legal links only. */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 48px;
+  border-top: 1px solid var(--h-line);
+  font-size: 13px;
+  color: var(--h-faint);
+}
+
+.footLinks {
+  display: flex;
+  gap: 20px;
+}
+
+.footLinks a {
+  color: var(--h-muted);
+  transition: color 0.2s ease;
+}
+
+.footLinks a:hover {
+  color: var(--h-text);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 960px) {
+  .wrap,
+  .barInner,
+  .foot {
+    padding-inline: 24px;
+  }
+
+  .section {
+    padding: 96px 0;
+  }
+
+  .heroVideo {
+    padding-bottom: 96px;
+  }
+
+  .guide,
+  .startGrid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .dayRow {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap,
+  .barInner,
+  .foot {
+    padding-inline: 16px;
+  }
+
+  .section {
+    padding: 72px 0;
+  }
+
+  .hero {
+    padding: 112px 0 48px;
+  }
+
+  .heroVideo {
+    padding-bottom: 72px;
+  }
+
+  .cta {
+    width: 100%;
+    justify-content: center;
+    height: 56px;
+    font-size: 17px;
+  }
+
+  .player,
+  .poster:focus-visible {
+    border-radius: 12px;
+  }
+
+  .playBtn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .posterTitle {
+    font-size: 14px;
+  }
+
+  .day,
+  .dayClose {
+    margin-top: 48px;
+  }
+
+  .dayRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 22px 0;
+  }
+
+  .guide {
+    margin-top: 40px;
+  }
+
+  .safeList,
+  .quotePair {
+    grid-template-columns: 1fr;
+  }
+
+  .safeList {
+    margin-top: 40px;
+  }
+
+  .safeItem {
+    padding: 22px;
+  }
+
+  .quotePair {
+    gap: 36px;
+    margin-top: 56px;
+  }
+
+  .close {
+    padding: 96px 0;
+  }
+
+  .funnel {
+    min-height: 0;
+    padding: 24px 18px;
+  }
+
+  .options,
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .actions button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepBody,
+  .done {
+    animation: none;
+  }
+
+  .option,
+  .barCta,
+  .cta,
+  .cta svg,
+  .progressDot,
+  .poster img,
+  .playBtn,
+  .faqIcon {
+    transition: none;
+  }
+
+  .poster:hover img {
+    transform: none;
+  }
+
+  .poster:hover .playBtn {
+    transform: translate(-50%, -50%);
+  }
+}
