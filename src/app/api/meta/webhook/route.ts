@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import {
+  fetchMediaDataUrl,
   markReadWithTyping,
   verifyWebhookChallenge,
   verifyWebhookSignature,
@@ -33,6 +34,8 @@ interface InboundText {
   from: string
   text: string
   wamid: string
+  /** Set when the message carried a photo; resolved to bytes after routing. */
+  imageId?: string
   /** Which of our numbers received this — the routing key for multi-tenant. */
   phoneNumberId: string
   value: unknown
@@ -89,8 +92,13 @@ function logTemplateStatusUpdates(payload: unknown): number {
   return seen
 }
 
-// Pull the text messages out of a webhook payload. Status callbacks (sent /
-// delivered / read) and non-text message types are intentionally skipped.
+// Pull the answerable messages out of a webhook payload: text, and photos for
+// the vision pipeline. Status callbacks (sent / delivered / read) are skipped.
+//
+// Still skipped, and worth knowing: voice notes, documents, stickers and
+// location. Baileys transcribes voice notes via the worker's own pipeline,
+// which this service cannot import — so Cloud API voice remains unanswered
+// rather than half-handled.
 function extractTextMessages(payload: unknown): InboundText[] {
   const out: InboundText[] = []
   const entries = (payload as { entry?: unknown[] })?.entry ?? []
@@ -102,9 +110,31 @@ function extractTextMessages(payload: unknown): InboundText[] {
       const phoneNumberId = metadata?.phone_number_id
       const messages = (value?.messages as unknown[]) ?? []
       for (const msg of messages) {
-        const m = msg as { type?: string; from?: string; id?: string; text?: { body?: string } }
-        if (m.type !== "text" || !m.from || !m.id || !m.text?.body || !phoneNumberId) continue
-        out.push({ from: m.from, text: m.text.body, wamid: m.id, phoneNumberId, value })
+        const m = msg as {
+          type?: string
+          from?: string
+          id?: string
+          text?: { body?: string }
+          image?: { id?: string; caption?: string }
+        }
+        if (!m.from || !m.id || !phoneNumberId) continue
+
+        if (m.type === "text" && m.text?.body) {
+          out.push({ from: m.from, text: m.text.body, wamid: m.id, phoneNumberId, value })
+        } else if (m.type === "image" && m.image?.id) {
+          // A caption is the customer's actual question ("how much is this?");
+          // without one, a placeholder keeps the rest of the pipeline running
+          // on a message whose whole content is the picture. Same shape the
+          // Baileys path uses, so the model sees a consistent history.
+          out.push({
+            from: m.from,
+            text: m.image.caption?.trim() || "[Image]",
+            wamid: m.id,
+            imageId: m.image.id,
+            phoneNumberId,
+            value,
+          })
+        }
       }
     }
   }
@@ -141,6 +171,14 @@ async function handleInbound(msg: InboundText): Promise<void> {
     })
   }
 
+  // Resolve a photo to bytes for the vision pipeline. Needs the connection's
+  // own token, so it can only happen after routing — and it is awaited, unlike
+  // the typing indicator, because the model has to see the image on this turn.
+  // A failure degrades to a text-only turn rather than dropping the message.
+  const imageDataUrl = msg.imageId
+    ? await fetchMediaDataUrl(msg.imageId, context.accessToken)
+    : null
+
   // Hand off to the orchestrator, exactly as the Baileys worker and the embed
   // widget do. It owns persistence, dedup, the AI turn, tagging, lead detection
   // and credit charging, and dispatches the reply back to
@@ -162,6 +200,7 @@ async function handleInbound(msg: InboundText): Promise<void> {
       timestamp: Date.now(),
       channel: "meta",
       metaPhoneNumberId: msg.phoneNumberId,
+      ...(imageDataUrl ? { imageDataUrl } : {}),
     }),
   })
 

@@ -1,3 +1,4 @@
+import type { Channel } from "../../orchestrator/handle-inbound.js"
 import type { ToolDefinition } from "../../providers/types.js"
 import { getMediaItem } from "../../db/queries/media.js"
 import { getSignedDownloadUrl } from "../../storage/r2.js"
@@ -47,6 +48,8 @@ export async function executeSendMedia(args: Record<string, unknown>, opts: {
     agentId: string
     conversationId: string
     toJid: string
+    /** Transport for dispatch; absent means the Baileys worker. */
+    channel?: Channel
 }): Promise<string> {
     const mediaId = args.media_id as string
     const caption = (args.caption as string) || undefined
@@ -73,6 +76,7 @@ export async function executeSendMedia(args: Record<string, unknown>, opts: {
             agentId: opts.agentId,
             conversationId: opts.conversationId,
             toJid: opts.toJid,
+            channel: opts.channel,
             mediaUrl: url,
             caption,
             type: kind,

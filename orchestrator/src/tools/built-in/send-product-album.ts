@@ -1,3 +1,4 @@
+import type { Channel } from "../../orchestrator/handle-inbound.js"
 import type { ToolDefinition } from "../../providers/types.js"
 import { getAgentProductAlbum } from "../../db/queries/agents.js"
 import { claimProductAlbumSend, releaseProductAlbumClaim, markProductAlbumSent } from "../../db/queries/conversations.js"
@@ -40,7 +41,7 @@ export const SEND_PRODUCT_ALBUM_TOOL: ToolDefinition = {
 
 export async function executeSendProductAlbum(
     args: Record<string, unknown>,
-    opts: { agentId: string; conversationId: string; toJid: string }
+    opts: { agentId: string; conversationId: string; toJid: string; channel?: Channel }
 ): Promise<string> {
     const { images, captions, title } = await getAgentProductAlbum(opts.agentId)
 
@@ -71,7 +72,9 @@ export async function executeSendProductAlbum(
     try {
         const { sent } = await dispatchAlbum({
             agentId: opts.agentId,
+            conversationId: opts.conversationId,
             toJid: opts.toJid,
+            channel: opts.channel,
             images,
             captions,
             title: title || undefined,

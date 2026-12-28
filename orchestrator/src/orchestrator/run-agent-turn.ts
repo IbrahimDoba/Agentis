@@ -1,3 +1,4 @@
+import type { Channel } from "./handle-inbound.js"
 import { getAgentTools, isProductAlbumEnabled, type OrchestratorAgent } from "../db/queries/agents.js"
 import { resolveProvider } from "../providers/registry.js"
 import { SEND_IMAGE_TOOL, executeSendImage } from "../tools/built-in/send-image.js"
@@ -23,6 +24,11 @@ export interface AgentTurnContext {
   agentId: string // parent Agent (business) id — tools + owner lookup key off this
   conversationId: string
   senderJid: string // WhatsApp JID for send_image dispatch; "" when not applicable
+  // Which transport the media tools must dispatch over. Absent means the
+  // Baileys worker, which is what the developer-API path wants. On "meta" the
+  // worker would send the file from the agent's Baileys number instead of the
+  // Cloud API number the customer messaged.
+  channel?: Channel
   // When the inbound message carried an image, this is its data/https URL. It's
   // attached to the current turn's user message so the (vision-capable) model
   // can see it. Not persisted — only this turn sees it.
@@ -88,7 +94,7 @@ export async function runAgentTurn(
   ctx: AgentTurnContext,
   options: AgentTurnOptions = {}
 ): Promise<AgentTurnResult> {
-  const { agentId, conversationId, senderJid } = ctx
+  const { agentId, conversationId, senderJid, channel } = ctx
   const includeSendImage = options.includeSendImage ?? true
   const maxOutputTokens = options.maxOutputTokens ?? agent.maxOutputTokens
 
@@ -197,18 +203,21 @@ export async function runAgentTurn(
             agentId,
             conversationId,
             toJid: senderJid,
+            channel,
           })
         } else if (tc.name === "send_product_image") {
           toolResult = await executeSendProductImage(tc.arguments, {
             agentId,
             conversationId,
             toJid: senderJid,
+            channel,
           })
         } else if (tc.name === "send_product_catalog") {
           toolResult = await executeSendProductAlbum(tc.arguments, {
             agentId,
             conversationId,
             toJid: senderJid,
+            channel,
           })
         } else if (tc.name === "tag_conversation") {
           toolResult = await executeTagConversation(tc.arguments, {
@@ -221,6 +230,7 @@ export async function runAgentTurn(
             agentId,
             conversationId,
             toJid: senderJid,
+            channel,
           })
         } else if (tc.name === "request_human_handoff") {
           toolResult = await executeRequestHumanHandoff(tc.arguments, {
