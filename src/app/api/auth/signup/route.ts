@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ errors }, { status: 400 })
     }
 
-    const { name, email, businessName, phone, password, referralSource } = parsed.data
+    const { name, email, businessName, businessCategory, phone, password, referralSource } = parsed.data
     const refCode = typeof body.refCode === "string" ? body.refCode.trim() : null
 
     // Which tenant is this signup for? Resolved from the host the request came
@@ -74,6 +74,7 @@ export async function POST(req: NextRequest) {
         name,
         email,
         businessName,
+        businessCategory,
         phone: phone || null,
         referralSource: referralSource || null,
         passwordHash,

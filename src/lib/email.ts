@@ -193,7 +193,8 @@ export async function sendNewSignupNotification(user: {
   name: string
   email: string
   businessName: string
-  phone?: string
+  businessType?: string | null
+  phone?: string | null
 }) {
   await resend().emails.send({
     from: FROM,
@@ -207,6 +208,7 @@ export async function sendNewSignupNotification(user: {
         ${infoRow("Name", user.name)}
         ${infoRow("Email", user.email)}
         ${infoRow("Business", user.businessName)}
+        ${user.businessType ? infoRow("Business type", esc(user.businessType)) : ""}
         ${user.phone ? infoRow("Phone", user.phone) : ""}
       </table>
       ${btn("View in Admin Panel", `${APP_URL}/admin/users`)}
