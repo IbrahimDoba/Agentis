@@ -384,7 +384,7 @@ function UserDetailModal({ user, onClose, onStatusChange, loading }: {
                   <span className={styles.modalValue}>{user.businessName}</span>
                 </div>
                 <div className={styles.modalRow}>
-                  <span className={styles.modalLabel}>Category</span>
+                  <span className={styles.modalLabel}>Business type</span>
                   <span className={styles.modalValue}>{user.businessCategory ?? <span className={styles.empty}>—</span>}</span>
                 </div>
                 <div className={styles.modalRow}>
@@ -904,6 +904,7 @@ export function UserTable({ users, query, total, matching, pageCount, stateCount
                 </td>
                 <td className={styles.td}>
                   <div className={styles.business}>{user.businessName}</div>
+                  {user.businessCategory && <div className={styles.businessType}>{user.businessCategory}</div>}
                 </td>
                 <td className={styles.td}>
                   <div className={styles.billingCell}>

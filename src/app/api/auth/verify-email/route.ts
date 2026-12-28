@@ -47,7 +47,10 @@ export async function POST(req: NextRequest) {
     // Fire welcome emails after verified
     Promise.all([
       sendWelcomeEmail({ name: user.name, email: user.email }, emailBrandOf(reseller)),
-      sendNewSignupNotification({ name: user.name, email: user.email, businessName: user.businessName }),
+      sendNewSignupNotification({
+        name: user.name, email: user.email, businessName: user.businessName,
+        businessType: user.businessCategory, phone: user.phone,
+      }),
     ]).catch((err) => console.error("[VERIFY] email error:", err))
 
     return NextResponse.json({ success: true })

@@ -467,7 +467,13 @@ export default function ProfilePage() {
                 value={form.businessCategory}
                 onChange={handleChange}
                 error={errors.businessCategory}
-                options={BUSINESS_CATEGORIES}
+                // Onboarding saves a shorter list of business types; keep such a
+                // value selectable so saving the profile does not blank it.
+                options={
+                  form.businessCategory && !BUSINESS_CATEGORIES.some((c) => c.value === form.businessCategory)
+                    ? [{ value: form.businessCategory, label: form.businessCategory }, ...BUSINESS_CATEGORIES]
+                    : BUSINESS_CATEGORIES
+                }
                 placeholder="Select a category"
               />
             </div>
