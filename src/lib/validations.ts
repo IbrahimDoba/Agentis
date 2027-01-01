@@ -52,6 +52,13 @@ export const signupSchema = z.object({
   landingPath: z.string().max(256).optional(),
 })
 
+// Asked after a Google sign-up, which skips the signup form these come from.
+export const accountDetailsSchema = z.object({
+  businessName: z.string().trim().min(2, "Business name required").max(120),
+  businessCategory: z.string({ error: "Select your business type" }).trim().min(1, "Select your business type").max(80),
+  phone: z.string().min(7, "Invalid phone number").max(32).optional().or(z.literal("")),
+})
+
 export const profileUpdateSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   phone: z.string().min(7, "Invalid phone number").optional().or(z.literal("")),

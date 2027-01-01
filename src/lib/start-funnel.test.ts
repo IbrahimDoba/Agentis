@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildWhatsAppMessage, buildWhatsAppUrl, makeRef, normalisePhone, SALES_WHATSAPP } from "./start-funnel"
+import { buildWhatsAppMessage, buildWhatsAppUrl, makeRef, normalisePhone, resolveBusinessKind, SALES_WHATSAPP } from "./start-funnel"
 
 const answers = {
   kind: "Fashion and clothing",
@@ -52,5 +52,19 @@ describe("makeRef", () => {
   it("is S- plus five characters that cannot be misread", () => {
     expect(makeRef()).toMatch(/^S-[A-HJ-NP-Z2-9]{5}$/)
     expect(makeRef(() => 0)).toBe("S-AAAAA")
+  })
+})
+
+describe("resolveBusinessKind", () => {
+  it("keeps a listed kind as chosen", () => {
+    expect(resolveBusinessKind("Real estate", "ignored")).toBe("Real estate")
+  })
+
+  it("keeps what was typed when Other is chosen", () => {
+    expect(resolveBusinessKind("Other", "  Car parts ")).toBe("Car parts")
+  })
+
+  it("is empty when Other is chosen and nothing is typed", () => {
+    expect(resolveBusinessKind("Other", "   ")).toBe("")
   })
 })

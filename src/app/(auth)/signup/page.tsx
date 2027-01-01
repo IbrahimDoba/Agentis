@@ -7,9 +7,10 @@ import { BrandWordmark, useBrand } from "@/components/BrandProvider"
 import styles from "./page.module.css"
 import { Input } from "@/components/ui/Input"
 import fieldStyles from "@/components/ui/Input.module.css"
+import { BusinessTypeField } from "@/components/ui/BusinessTypeField"
 import Button from "@/components/ui/Button"
 import { signupSchema } from "@/lib/validations"
-import { BUSINESS_KINDS } from "@/lib/start-funnel"
+import { OTHER_KIND, resolveBusinessKind } from "@/lib/start-funnel"
 import { signIn } from "next-auth/react"
 
 function SignupForm() {
@@ -69,10 +70,8 @@ function SignupForm() {
     // Client-side validation. confirmPassword is a UX-only field — we check
     // the match here but never send it to the API.
     const { confirmPassword, businessCategoryOther, ...fields } = form
-    // "Other" is only a way to reach the text box: what they type is what we keep.
-    const isOther = fields.businessCategory === "Other"
-    const payload = { ...fields, businessCategory: isOther ? businessCategoryOther.trim() : fields.businessCategory }
-    if (isOther && payload.businessCategory.length < 2) {
+    const payload = { ...fields, businessCategory: resolveBusinessKind(fields.businessCategory, businessCategoryOther) }
+    if (fields.businessCategory === OTHER_KIND && payload.businessCategory.length < 2) {
       setErrors({ businessCategoryOther: "Tell us what kind of business you run" })
       return
     }
@@ -186,48 +185,16 @@ function SignupForm() {
             required
           />
 
-          {/* Same list the /start page asks with, so leads and accounts compare. */}
-          <div className={fieldStyles.group}>
-            <label htmlFor="businessCategory" className={fieldStyles.label}>
-              Business Type
-            </label>
-            <select
-              id="businessCategory"
-              name="businessCategory"
-              className={`${fieldStyles.input} ${errors.businessCategory ? fieldStyles.inputError : ""}`}
-              value={form.businessCategory}
-              onChange={(e) => {
-                setForm((f) => ({ ...f, businessCategory: e.target.value }))
-                setErrors((prev) => ({ ...prev, businessCategory: "" }))
-              }}
-              required
-              aria-invalid={Boolean(errors.businessCategory)}
-              aria-describedby={errors.businessCategory ? "businessCategory-error" : undefined}
-            >
-              <option value="">Select your business type</option>
-              {BUSINESS_KINDS.map((kind) => (
-                <option key={kind} value={kind}>{kind}</option>
-              ))}
-              <option value="Other">Other</option>
-            </select>
-            {errors.businessCategory && (
-              <span id="businessCategory-error" className={fieldStyles.error}>{errors.businessCategory}</span>
-            )}
-          </div>
-
-          {form.businessCategory === "Other" && (
-            <Input
-              label="What kind of business do you run?"
-              name="businessCategoryOther"
-              placeholder="e.g. Car parts, Logistics"
-              value={form.businessCategoryOther}
-              onChange={handleChange}
-              error={errors.businessCategoryOther}
-              maxLength={80}
-              autoComplete="off"
-              required
-            />
-          )}
+          <BusinessTypeField
+            kind={form.businessCategory}
+            other={form.businessCategoryOther}
+            onChange={(name, value) => {
+              setForm((f) => ({ ...f, [name]: value }))
+              setErrors((prev) => ({ ...prev, [name]: "" }))
+            }}
+            kindError={errors.businessCategory}
+            otherError={errors.businessCategoryOther}
+          />
 
           <div className={styles.fieldWithTooltip}>
             <Input

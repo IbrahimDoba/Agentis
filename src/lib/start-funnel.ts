@@ -13,6 +13,13 @@ export const BUSINESS_KINDS = [
   "Services",
 ] as const
 
+export const OTHER_KIND = "Other"
+
+// "Other" is only a way to reach the text box: what they type is what we keep.
+export function resolveBusinessKind(kind: string, other: string): string {
+  return kind === OTHER_KIND ? other.trim() : kind
+}
+
 export const CHAT_VOLUMES = ["Under 10", "10 to 50", "50 to 200", "Over 200"] as const
 
 export const PAINS = [

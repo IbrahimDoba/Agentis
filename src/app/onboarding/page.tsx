@@ -14,12 +14,15 @@ export default async function OnboardingPage() {
 
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { onboardingCompleted: true, maxAgents: true, businessName: true, agents: { select: { id: true }, take: 1 } },
+    select: { onboardingCompleted: true, maxAgents: true, businessName: true, businessCategory: true, passwordHash: true, agents: { select: { id: true }, take: 1 } },
   })
   if (!user || user.onboardingCompleted) redirect("/dashboard")
 
   if (user.agents.length === 0) {
     if (user.maxAgents < 1) redirect("/dashboard")
+    // A Google sign-up skips the signup form, so ask for the business details
+    // before the agent is named after the person instead of the business.
+    if (user.passwordHash === null && !user.businessCategory) redirect("/onboarding/details")
     const businessName = user.businessName || session.user.businessName || "My Business"
     const userId = session.user.id
     // This page can render twice in a row during the post-login redirects. The lock
