@@ -44,13 +44,19 @@ export async function POST(req: NextRequest) {
       },
     })
 
+    // A Google sign-up has no business details yet: /onboarding/details asks for
+    // them and sends the admin notification itself, so it arrives complete.
+    const detailsPending = user.passwordHash === null && !user.businessCategory
+
     // Fire welcome emails after verified
     Promise.all([
       sendWelcomeEmail({ name: user.name, email: user.email }, emailBrandOf(reseller)),
-      sendNewSignupNotification({
-        name: user.name, email: user.email, businessName: user.businessName,
-        businessType: user.businessCategory, phone: user.phone,
-      }),
+      detailsPending
+        ? null
+        : sendNewSignupNotification({
+            name: user.name, email: user.email, businessName: user.businessName,
+            businessType: user.businessCategory, phone: user.phone,
+          }),
     ]).catch((err) => console.error("[VERIFY] email error:", err))
 
     return NextResponse.json({ success: true })
